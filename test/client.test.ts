@@ -337,6 +337,45 @@ describe("uploads", () => {
   });
 });
 
+describe("extractMeta", () => {
+  const meta = {
+    type: "hybrid-pdf",
+    isEInvoice: true,
+    syntax: "cii",
+    profile: "en16931",
+    customizationId: "urn:cen.eu:en16931:2017",
+    validateWith: "/v1/validate/zugferd",
+    hasAttachments: false,
+  };
+
+  it("posts the file as the only part to /v1/extract/meta and returns the answer", async () => {
+    const { fetch, calls } = mockFetch(jsonResponse(meta));
+    const result = await client(fetch).extractMeta(PDF);
+
+    expect(result).toEqual(meta);
+    const call = calls[0]!;
+    expect(call.url).toBe("https://api.invoicexml.com/v1/extract/meta");
+    expect(headers(call).Authorization).toBe("Bearer test-key");
+    expect(fieldNames(call)).toEqual(["file"]);
+    expect((form(call).get("file") as File).name).toBe("document.pdf");
+  });
+
+  it("returns a file that is no e-invoice with null details", async () => {
+    const other = { type: "other", isEInvoice: false, syntax: null, profile: null, customizationId: null, validateWith: null, hasAttachments: false };
+    const { fetch } = mockFetch(jsonResponse(other));
+    const result = await client(fetch).extractMeta(new File(["hello"], "notes.txt", { type: "text/plain" }));
+
+    expect(result.isEInvoice).toBe(false);
+    expect(result.validateWith).toBeNull();
+  });
+
+  it("retries a 429", async () => {
+    const { fetch, calls } = mockFetch(jsonResponse({}, 429, { "Retry-After": "0" }), jsonResponse(meta));
+    await expect(client(fetch).extractMeta(XML)).resolves.toEqual(meta);
+    expect(calls).toHaveLength(2);
+  });
+});
+
 describe("parseJson", () => {
   const confidence = {
     overall: 0.9,

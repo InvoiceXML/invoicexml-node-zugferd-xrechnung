@@ -9,6 +9,7 @@ export type {
   EmailSendResult,
   EmbedOptions,
   ExtractJsonResult,
+  ExtractMetaResponse,
   FileInput,
   Finding,
   InvoiceDocument,

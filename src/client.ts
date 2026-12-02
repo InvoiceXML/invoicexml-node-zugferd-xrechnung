@@ -7,6 +7,7 @@ import type {
   EmailSendResult,
   EmbedOptions,
   ExtractJsonResult,
+  ExtractMetaResponse,
   FileInput,
   InvoiceDocument,
   ParsedInvoice,
@@ -249,6 +250,15 @@ export class ZugferdXRechnungClient {
   /** Extracts the supporting documents attached to an invoice as a ZIP archive. */
   async extractAttachments(file: FileInput): Promise<Uint8Array> {
     return bytes(await this.http.postFiles("/v1/extract/attachments", { file }));
+  }
+
+  /**
+   * Tells what a file is: a ZUGFeRD or Factur-X PDF, a CII or UBL e-invoice (XRechnung
+   * included), or a regular PDF or other file, with the declared profile, the validation
+   * endpoint to call next and whether the invoice embeds attachments. Any file type can be sent.
+   */
+  async extractMeta(file: FileInput): Promise<ExtractMetaResponse> {
+    return json(await this.http.postFiles("/v1/extract/meta", { file }));
   }
 
   private async convertToXml(path: string, file: FileInput, options: ConvertOptions): Promise<string> {

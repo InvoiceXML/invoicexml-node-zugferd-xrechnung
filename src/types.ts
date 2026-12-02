@@ -150,6 +150,32 @@ export interface ExtractJsonResult {
   invoice: InvoiceDocument;
 }
 
+/** Response of `extractMeta`: what a file is. Every readable file answers this way, e-invoice or not. */
+export interface ExtractMetaResponse {
+  /**
+   * "hybrid-pdf" (a PDF carrying a ZUGFeRD, Factur-X or XRechnung invoice XML), "xml"
+   * (a CII or UBL e-invoice), "pdf" (a PDF without an invoice XML) or "other" (any other
+   * file, including XML that is no CII or UBL invoice).
+   */
+  type: string;
+  /** True for "hybrid-pdf" and "xml". */
+  isEInvoice: boolean;
+  /** "cii" or "ubl", or null when the file is no e-invoice or its XML could not be read. */
+  syntax: string | null;
+  /**
+   * The profile the document declares in its specification identifier, with the same values
+   * as the profile of a validation result, for example "en16931", "basic", "extended" or
+   * "xrechnung". Null when the identifier is missing or not a known profile.
+   */
+  profile: string | null;
+  /** The specification identifier exactly as the document declares it. */
+  customizationId: string | null;
+  /** The validation endpoint for this file, for example "/v1/validate/zugferd"; null when the file is no e-invoice. */
+  validateWith: string | null;
+  /** True when the invoice XML embeds supporting documents, which `extractAttachments` returns. */
+  hasAttachments: boolean;
+}
+
 /**
  * How sure the AI read is, per area, from 0.0 (had to guess) to 1.0 (unambiguous).
  * A score is null when the area was not reported.
