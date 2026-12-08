@@ -180,6 +180,12 @@ describe("createCii", () => {
     expect(JSON.parse(call.init.body as string)).toEqual({ invoice, options: { language: "DE" } });
   });
 
+  it("sends the schema option as given", async () => {
+    const { fetch, calls } = mockFetch(new Response(CII));
+    await client(fetch).createCii(invoice, { schema: "zugferd", language: "DE" });
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ invoice, options: { schema: "zugferd", language: "DE" } });
+  });
+
   it("omits options when none are given", async () => {
     const { fetch, calls } = mockFetch(new Response(CII));
     await client(fetch).createCii(invoice);

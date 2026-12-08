@@ -31,8 +31,24 @@ export interface XRechnungOptions {
   language?: Options["language"];
 }
 
+/**
+ * Schema the produced CII is validated against. "d16b" (the default) uses the generic
+ * UN/CEFACT CII D16B schema. "zugferd" or "facturx" uses the ZUGFeRD / Factur-X schema
+ * of the profile declared in `specificationId`, as the ZUGFeRD and Factur-X create
+ * endpoints do.
+ */
+export type CiiSchema =
+  /** Generic UN/CEFACT CII D16B schema (the default). */
+  | "d16b"
+  /** ZUGFeRD profile schema. */
+  | "zugferd"
+  /** Factur-X profile schema. */
+  | "facturx";
+
 /** Options for `createCii`. All optional. */
 export interface CiiOptions {
+  /** Schema the produced CII is validated against: "d16b" (the default), "zugferd" or "facturx". See `CiiSchema`. */
+  schema?: CiiSchema;
   /** Language of the default texts the API fills in when you leave them empty: "EN" (default), "DE" or "FR". */
   language?: Options["language"];
 }

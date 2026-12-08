@@ -3,6 +3,7 @@ export type { ClientOptions } from "./http.js";
 export { InvoiceXmlError, TooManyRequestsError } from "./errors.js";
 export type {
   CiiOptions,
+  CiiSchema,
   ConvertOptions,
   ConvertToPdfOptions,
   EmailMessage,

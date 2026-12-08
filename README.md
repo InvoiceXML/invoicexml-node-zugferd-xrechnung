@@ -46,7 +46,7 @@ You send net prices, quantities and VAT rates. The API computes the totals and t
 | --- | --- | --- |
 | `createZugferd(invoice, options?)` | `POST /v1/create/zugferd` | ZUGFeRD PDF/A-3 as `Uint8Array` |
 | `createXRechnung(invoice, options?)` | `POST /v1/create/xrechnung` | XRechnung XML as `string` |
-| `createCii(invoice, { language? })` | `POST /v1/create/cii` | CII XML as `string`, ready for `embedZugferd` |
+| `createCii(invoice, { schema?, language? })` | `POST /v1/create/cii` | CII XML as `string`, ready for `embedZugferd` |
 | `createUbl(invoice, { profile?, language? })` | `POST /v1/create/ubl` | UBL XML as `string` |
 | `validateZugferd(pdf)` | `POST /v1/validate/zugferd` | `ValidationResult` |
 | `validateXRechnung(xml)` | `POST /v1/validate/xrechnung` | `ValidationResult` |
@@ -85,10 +85,10 @@ The `InvoiceDocument` type is generated from the [OpenAPI schema](https://api.in
 
 ### Your own PDF layout
 
-To keep the PDF your own system already produces, create the CII XML from the invoice and embed it into that PDF. `createCii` accepts `language`, and its XML goes straight into `embedZugferd`. See the [reference](https://www.invoicexml.com/docs/api/create/cii).
+To keep the PDF your own system already produces, create the CII XML from the invoice and embed it into that PDF. `createCii` accepts `schema` and `language`. `schema` is the schema the produced CII is validated against. `"d16b"` (the default) uses the generic UN/CEFACT CII D16B schema. `"zugferd"` or `"facturx"` uses the ZUGFeRD / Factur-X schema of the profile declared in `specificationId`, as the ZUGFeRD and Factur-X create endpoints do. See the [reference](https://www.invoicexml.com/docs/api/create/cii).
 
 ```ts
-const xml = await client.createCii(invoice, { language: "DE" });
+const xml = await client.createCii(invoice, { schema: "zugferd", language: "DE" });
 await writeFile("rechnung.pdf", await client.embedZugferd(await readFile("meine-rechnung.pdf"), xml));
 ```
 

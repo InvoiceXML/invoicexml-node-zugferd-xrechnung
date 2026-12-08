@@ -39,8 +39,9 @@ try {
   // Read the PDF first, so a wrong path stops the example before any API call.
   const pdf = await readFile(PDF_PATH);
 
-  // 1. Build the CII XML from the invoice data. language words the default texts, such as the payment terms.
-  const cii = await client.createCii(invoice, { language: "DE" });
+  // 1. Build the CII XML from the invoice data. schema validates it against the ZUGFeRD profile
+  //    schema, and language words the default texts, such as the payment terms.
+  const cii = await client.createCii(invoice, { schema: "zugferd", language: "DE" });
 
   // 2. Embed the XML into your PDF. The result is a ZUGFeRD PDF/A-3.
   const zugferd = await client.embedZugferd(pdf, cii);

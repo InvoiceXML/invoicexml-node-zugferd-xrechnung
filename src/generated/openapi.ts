@@ -230,6 +230,7 @@ export interface components {
             pdfUrl?: null | string;
             profile?: null | string;
             rules?: null | string[];
+            schema?: null | string;
             syntax?: null | string;
             /**
              * @default en
@@ -314,6 +315,8 @@ export interface components {
         };
         PaymentDetails: {
             bic?: null | string;
+            creditorIdentifier?: null | string;
+            debitedAccountIdentifier?: null | string;
             mandateReference?: null | string;
             paymentAccountIdentifier?: null | string;
             paymentAccountName?: null | string;
