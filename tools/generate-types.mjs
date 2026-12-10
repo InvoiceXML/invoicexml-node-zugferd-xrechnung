@@ -31,6 +31,24 @@ roots.forEach(walk);
 
 const schemas = Object.fromEntries([...keep].sort().map((name) => [name, structuredClone(all[name])]));
 
+// Payee bank accounts: the API takes a `paymentAccounts` list. It is added here
+// while the live document lacks it. The single-account fields from before the list
+// are no longer in the document, but this package still accepts them (the client
+// moves them into the first entry), so they stay typed and deprecated.
+const nullableString = { type: ["null", "string"] };
+schemas.PaymentAccount ??= {
+  type: "object",
+  required: ["paymentAccountIdentifier"],
+  properties: { paymentAccountIdentifier: { type: "string" }, paymentAccountName: nullableString, bic: nullableString },
+};
+const payment = schemas.PaymentDetails.properties;
+payment.paymentAccounts ??= { type: ["null", "array"], items: { $ref: "#/components/schemas/PaymentAccount" } };
+payment.paymentAccounts.description =
+  "The payee's bank accounts, in the order they are listed. The first one is the main account, the one the payment QR code points at.";
+for (const field of ["paymentAccountIdentifier", "paymentAccountName", "bic"]) {
+  payment[field] = { ...nullableString, deprecated: true, description: `Use \`paymentAccounts[0].${field}\` instead.` };
+}
+
 // Option descriptions are written for the whole API; this package documents
 // the options it supports on its own method signatures instead.
 for (const property of Object.values(schemas.InvoiceOptions?.properties ?? {})) {

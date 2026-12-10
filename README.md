@@ -24,7 +24,7 @@ const invoice: InvoiceDocument = {
   invoiceNumber: "RE-2026-1105", issueDate: "2026-07-28", currency: "EUR",
   seller: { name: "Spreewerk Solutions GmbH", vatIdentifier: "DE811234567", postalAddress: { line1: "Köpenicker Str. 154", city: "Berlin", postCode: "10997", country: "DE" } },
   buyer: { name: "Main Handel GmbH", postalAddress: { line1: "Zeil 65", city: "Frankfurt am Main", postCode: "60313", country: "DE" } },
-  paymentDetails: { paymentAccountIdentifier: "DE02120300000000202051" },
+  paymentDetails: { paymentAccounts: [{ paymentAccountIdentifier: "DE02120300000000202051" }] },
   lines: [{ quantity: 60, item: { name: "SaaS-Lizenz Team" }, priceDetails: { netPrice: 12.5 }, vatInformation: { rate: 19 } }],
 };
 await writeFile("rechnung.pdf", await client.createZugferd(invoice));
@@ -77,6 +77,8 @@ Files can be a `Buffer`, `Uint8Array`, `ArrayBuffer`, `Blob` or `File`, or the X
 
 The `InvoiceDocument` type is generated from the [OpenAPI schema](https://api.invoicexml.com/v1/openapi), so your editor completes every EN 16931 field. Browse the schema in the [API explorer](https://api.invoicexml.com/v1/scalar/).
 
+Bank accounts for payment go in `paymentDetails.paymentAccounts`, one `PaymentAccount` each. List several and the first one is the main account, the one the payment QR code points at.
+
 ### Create options
 
 `createZugferd` accepts `language` (`"EN"`, `"DE"` or `"FR"`), `brandColor` (`"#RRGGBB"`), `logoUrl`, `pdfUrl` (your own PDF as the visual layer) and `includeAdvancedProperties`.
@@ -120,7 +122,7 @@ const xml = await client.createXRechnung({
     postalAddress: { line1: "Frankfurter Allee 35", city: "Berlin", postCode: "10247", country: "DE" },
     electronicAddress: { identifier: "11302-00567-22", schemeId: "0204" },
   },
-  paymentDetails: { paymentMeansCode: "58", paymentAccountIdentifier: "DE02120300000000202051" },
+  paymentDetails: { paymentMeansCode: "58", paymentAccounts: [{ paymentAccountIdentifier: "DE02120300000000202051" }] },
   lines: [{ quantity: 95, unitCode: "HUR", item: { name: "Softwareentwicklung Fachverfahren" }, priceDetails: { netPrice: 110 }, vatInformation: { rate: 19, categoryCode: "S" } }],
 }, { syntax: "cii" });
 ```

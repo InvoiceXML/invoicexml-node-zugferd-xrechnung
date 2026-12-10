@@ -6,6 +6,9 @@ type Options = Schemas["InvoiceOptions"];
 /** EN 16931 invoice, the `invoice` member of every create request. */
 export type InvoiceDocument = Schemas["InvoiceDocument"];
 
+/** A payee bank account, one entry of `paymentDetails.paymentAccounts`. The first entry is the main account. */
+export type PaymentAccount = Schemas["PaymentAccount"];
+
 /** Language of rendered labels and of the default texts the API fills in. Case-insensitive. */
 export type Language = Schemas["PdfLanguage"];
 

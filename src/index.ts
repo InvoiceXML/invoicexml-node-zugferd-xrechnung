@@ -18,6 +18,7 @@ export type {
   ParseConfidence,
   ParseConfidenceAreas,
   ParsedInvoice,
+  PaymentAccount,
   ProblemDetails,
   RenderOptions,
   ReportFinding,

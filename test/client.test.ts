@@ -7,6 +7,7 @@ import {
   ZugferdXRechnungClient,
   type EmailMessage,
   type InvoiceDocument,
+  type PaymentAccount,
   type RenderOptions,
 } from "../src/index.js";
 
@@ -23,7 +24,7 @@ const invoice: InvoiceDocument = {
     name: "Main Handel GmbH",
     postalAddress: { line1: "Zeil 65", city: "Frankfurt am Main", postCode: "60313", country: "DE" },
   },
-  paymentDetails: { paymentAccountIdentifier: "DE02120300000000202051" },
+  paymentDetails: { paymentAccounts: [{ paymentAccountIdentifier: "DE02120300000000202051" }] },
   lines: [
     { quantity: 60, item: { name: "SaaS-Lizenz Team" }, priceDetails: { netPrice: 12.5 }, vatInformation: { rate: 19 } },
   ],
@@ -161,6 +162,65 @@ describe("create", () => {
   it("throws on 401", async () => {
     const { fetch } = mockFetch(jsonResponse({ title: "Unauthorized", status: 401 }, 401));
     await expect(client(fetch).createZugferd(invoice)).rejects.toMatchObject({ status: 401, title: "Unauthorized" });
+  });
+});
+
+describe("payment accounts", () => {
+  const sentPaymentDetails = (call: Call) => JSON.parse(call.init.body as string).invoice.paymentDetails;
+  const accounts: PaymentAccount[] = [
+    { paymentAccountIdentifier: "DE02120300000000202051", paymentAccountName: "Spreewerk Solutions GmbH", bic: "BYLADEM1001" },
+    { paymentAccountIdentifier: "DE89370400440532013000", bic: "COBADEFFXXX" },
+  ];
+
+  it("sends the account list as given", async () => {
+    const { fetch, calls } = mockFetch(new Response(PDF));
+    await client(fetch).createZugferd({ ...invoice, paymentDetails: { paymentMeansCode: "58", paymentAccounts: accounts } });
+    expect(sentPaymentDetails(calls[0]!)).toEqual({ paymentMeansCode: "58", paymentAccounts: accounts });
+  });
+
+  it("moves the deprecated fields into a new first entry and leaves the caller's invoice unchanged", async () => {
+    const { fetch, calls } = mockFetch(new Response(PDF));
+    const paymentDetails = { paymentMeansCode: "58", paymentAccountIdentifier: "DE02120300000000202051", paymentAccountName: "Spreewerk Solutions GmbH", bic: "BYLADEM1001" };
+    await client(fetch).createZugferd({ ...invoice, paymentDetails });
+
+    // toEqual fails on extra keys, so this also proves the deprecated keys are not sent.
+    expect(sentPaymentDetails(calls[0]!)).toEqual({ paymentMeansCode: "58", paymentAccounts: [accounts[0]] });
+    expect(paymentDetails.paymentAccountIdentifier).toBe("DE02120300000000202051");
+    expect(paymentDetails).not.toHaveProperty("paymentAccounts");
+  });
+
+  it("lets a set deprecated field win over the first entry and keeps the other entries", async () => {
+    const { fetch, calls } = mockFetch(new Response(PDF));
+    await client(fetch).createZugferd({ ...invoice, paymentDetails: { paymentAccounts: accounts, bic: "MARKDEF1100", paymentAccountName: null } });
+    expect(sentPaymentDetails(calls[0]!)).toEqual({ paymentAccounts: [{ ...accounts[0], bic: "MARKDEF1100" }, accounts[1]] });
+    expect(accounts[0]!.bic).toBe("BYLADEM1001");
+  });
+
+  it("creates no account from deprecated fields that are null", async () => {
+    const { fetch, calls } = mockFetch(new Response(PDF));
+    await client(fetch).createZugferd({ ...invoice, paymentDetails: { paymentMeansCode: "30", paymentAccountIdentifier: null, bic: null } });
+    expect(sentPaymentDetails(calls[0]!)).toEqual({ paymentMeansCode: "30" });
+  });
+
+  it("moves the deprecated fields on every method that sends an invoice", async () => {
+    const accepted = () => jsonResponse({ status: "accepted", messageId: "msg-1" });
+    const { fetch, calls } = mockFetch(new Response(XML), new Response(XML), new Response(XML), accepted(), accepted());
+    const legacy = { ...invoice, paymentDetails: { paymentAccountIdentifier: "DE02120300000000202051" } };
+    const email = { from: "rechnung@spreewerk-solutions.example", to: "buchhaltung@main-handel.example" };
+    await client(fetch).createXRechnung(legacy);
+    await client(fetch).createCii(legacy);
+    await client(fetch).createUbl(legacy);
+    await client(fetch).emailZugferd(legacy, email);
+    await client(fetch).emailXRechnung(legacy, email);
+    for (const call of calls) {
+      expect(sentPaymentDetails(call)).toEqual({ paymentAccounts: [{ paymentAccountIdentifier: "DE02120300000000202051" }] });
+    }
+  });
+
+  it("reads the account list from a response", async () => {
+    const { fetch } = mockFetch(jsonResponse({ invoice: { ...invoice, paymentDetails: { paymentAccounts: accounts } } }));
+    const extracted = await client(fetch).extractJson(PDF);
+    expect(extracted.invoice.paymentDetails?.paymentAccounts).toEqual(accounts);
   });
 });
 

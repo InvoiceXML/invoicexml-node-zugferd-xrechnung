@@ -1,5 +1,5 @@
 import { InvoiceXmlError, TooManyRequestsError } from "./errors.js";
-import type { FileInput, ProblemDetails } from "./types.js";
+import type { FileInput, InvoiceDocument, PaymentAccount, ProblemDetails } from "./types.js";
 
 export interface ClientOptions {
   /** API key. The page at https://www.invoicexml.com/account/authentication shows it. */
@@ -36,8 +36,8 @@ export class Http {
     this.fetchFn = options.fetch ?? globalThis.fetch;
   }
 
-  postJson(path: string, invoice: unknown, options?: object, email?: object): Promise<Response> {
-    const body: Record<string, unknown> = { invoice };
+  postJson(path: string, invoice: InvoiceDocument, options?: object, email?: object): Promise<Response> {
+    const body: Record<string, unknown> = { invoice: withPaymentAccounts(invoice) };
     if (options && Object.keys(options).length > 0) body.options = options;
     if (email) body.email = email;
     return this.send(path, JSON.stringify(body), "application/json");
@@ -96,6 +96,24 @@ export class Http {
       throw new InvoiceXmlError(response.status, parsed);
     }
   }
+}
+
+/**
+ * The API takes payee bank accounts only as `paymentAccounts`. Moves the deprecated
+ * single-account fields into its first entry (a set value wins over that entry's own)
+ * and leaves them out of the request. The caller's invoice is not changed.
+ */
+function withPaymentAccounts(invoice: InvoiceDocument): InvoiceDocument {
+  if (!invoice?.paymentDetails) return invoice;
+  const { paymentAccountIdentifier, paymentAccountName, bic, ...details } = invoice.paymentDetails;
+  const legacy = Object.fromEntries(
+    Object.entries({ paymentAccountIdentifier, paymentAccountName, bic }).filter(([, value]) => value != null),
+  );
+  const [first, ...others] = details.paymentAccounts ?? [];
+  if (first || Object.keys(legacy).length > 0) {
+    details.paymentAccounts = [{ ...first, ...legacy } as PaymentAccount, ...others];
+  }
+  return { ...invoice, paymentDetails: details };
 }
 
 function retryAfter(response: Response): number {

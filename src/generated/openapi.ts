@@ -313,13 +313,32 @@ export interface components {
             /** Format: double */
             rate?: null | number;
         };
+        PaymentAccount: {
+            bic?: null | string;
+            paymentAccountIdentifier: string;
+            paymentAccountName?: null | string;
+        };
         PaymentDetails: {
+            /**
+             * @deprecated
+             * @description Use `paymentAccounts[0].bic` instead.
+             */
             bic?: null | string;
             creditorIdentifier?: null | string;
             debitedAccountIdentifier?: null | string;
             mandateReference?: null | string;
+            /**
+             * @deprecated
+             * @description Use `paymentAccounts[0].paymentAccountIdentifier` instead.
+             */
             paymentAccountIdentifier?: null | string;
+            /**
+             * @deprecated
+             * @description Use `paymentAccounts[0].paymentAccountName` instead.
+             */
             paymentAccountName?: null | string;
+            /** @description The payee's bank accounts, in the order they are listed. The first one is the main account, the one the payment QR code points at. */
+            paymentAccounts?: null | components["schemas"]["PaymentAccount"][];
             /**
              * @description UNTDID 4461 payment means code, for example "30" (credit transfer) or "58" (SEPA credit transfer). Any code from the UNTDID 4461 list is accepted. The code is also accepted as a JSON number (30) or by its readable name ("CreditTransfer") and is always returned as the code string.
              * @example 30
