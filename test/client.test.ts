@@ -354,6 +354,31 @@ describe("uploads", () => {
     expect(new Uint8Array(await file.arrayBuffer())).toEqual(PDF);
   });
 
+  it("returns the PDF/A-3 verdict of a ZUGFeRD file and the rules it breaks", async () => {
+    const pdfaFinding = {
+      rule: "PDFA-6.3.2-2",
+      layer: "pdfa",
+      line: null,
+      message: "If present, the F key's Print flag bit shall be set to 1 and its Hidden, Invisible, ToggleNoView, and NoView flag bits shall be set to 0",
+      fields: [],
+      raw: "[PDFA-6.3.2-2] PDFA: ISO 19005-3:2012, clause 6.3.2, test 2, 1 failed check",
+    };
+    const failed = {
+      ...verdict,
+      detail: "The embedded XML is valid, but the PDF is not a valid PDF/A-3 document.",
+      data: { hasEmbeddedXml: true, pdfaValid: false, schemaValid: true, schematronValid: true, conformanceLevel: "EN16931", profile: "en16931", customizationId: "urn:cen.eu:en16931:2017" },
+      errors: [pdfaFinding],
+    };
+    const { fetch } = mockFetch(jsonResponse(failed));
+    const result = await client(fetch).validateZugferd(PDF);
+
+    expect(result.valid).toBe(false);
+    expect(result.data.pdfaValid).toBe(false);
+    expect(result.data.schematronValid).toBe(true);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toMatchObject({ rule: "PDFA-6.3.2-2", layer: "pdfa" });
+  });
+
   it("validates XRechnung XML given as a string and returns the findings", async () => {
     const { fetch, calls } = mockFetch(jsonResponse(verdict));
     const result = await client(fetch).validateXRechnung(XML);

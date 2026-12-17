@@ -49,6 +49,19 @@ for (const field of ["paymentAccountIdentifier", "paymentAccountName", "bic"]) {
   payment[field] = { ...nullableString, deprecated: true, description: `Use \`paymentAccounts[0].${field}\` instead.` };
 }
 
+// PDF/A-3 check of a hybrid PDF: the verdict's `pdfaValid` and the `pdfa` layer of a
+// finding are added here while the live document lacks them.
+schemas.ValidationResponseData.properties.pdfaValid ??= {
+  type: ["null", "boolean"],
+  description:
+    "Hybrid PDF endpoints only (`facturx`, `zugferd`, and `order-x` for a PDF upload): whether the PDF file itself is a valid PDF/A-3, the file format the hybrid standards build on. `false` makes the verdict invalid and lists each broken PDF/A-3 rule in `errors`. `null` when the file was not checked; the verdict then covers the XML alone.",
+};
+const layer = schemas.ValidationFinding.properties.layer;
+if (!layer.description?.includes("`pdfa`")) {
+  layer.description =
+    "Validation layer the finding came from: `xsd`, `en16931` or `cius` for the rules on the XML, `pdfa` for the PDF/A-3 rules on the PDF file of a hybrid. `null` for findings outside these layers.";
+}
+
 // Option descriptions are written for the whole API; this package documents
 // the options it supports on its own method signatures instead.
 for (const property of Object.values(schemas.InvoiceOptions?.properties ?? {})) {

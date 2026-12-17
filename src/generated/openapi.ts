@@ -413,7 +413,7 @@ export interface components {
         ValidationFinding: {
             /** @description Dotted paths into the invoice JSON model (for example `seller.vatIdentifier`, `lines[0].quantity`). Empty when the rule maps to none. */
             fields: string[];
-            /** @description Validation layer the finding came from: `xsd`, `en16931` or `cius`. `null` for findings outside the XML validation pipeline. */
+            /** @description Validation layer the finding came from: `xsd`, `en16931` or `cius` for the rules on the XML, `pdfa` for the PDF/A-3 rules on the PDF file of a hybrid. `null` for findings outside these layers. */
             layer: null | string;
             /**
              * Format: int32
@@ -460,6 +460,8 @@ export interface components {
              *     PDF carried an invoice XML attachment. When `false`, no other field is present.
              */
             hasEmbeddedXml?: null | boolean;
+            /** @description Hybrid PDF endpoints only (`facturx`, `zugferd`, and `order-x` for a PDF upload): whether the PDF file itself is a valid PDF/A-3, the file format the hybrid standards build on. `false` makes the verdict invalid and lists each broken PDF/A-3 rule in `errors`. `null` when the file was not checked; the verdict then covers the XML alone. */
+            pdfaValid?: null | boolean;
             /**
              * @description Slug of the profile whose rule set ran (for example `xrechnung`, `facturx-basic`). `null` when the document declares no
              *     profile this validator has dedicated rules for.

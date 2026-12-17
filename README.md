@@ -163,6 +163,8 @@ if (!result.valid) {
 }
 ```
 
+`validateZugferd` checks the PDF file itself against PDF/A-3 too, the file format ZUGFeRD builds on. `data.pdfaValid` tells the result: `false` makes the invoice invalid, and `null` means the file was not checked. Findings with the layer `pdfa` name the PDF/A-3 rules the file breaks.
+
 ### Validation report
 
 `validateZugferdReport` and `validateXRechnungReport` run the same validation and return a printable PDF report. The verdict is in `valid`, which is `null` if the response carries none. An invalid invoice resolves normally, while a missing or malformed file throws an `InvoiceXmlError`. `validationLanguage` (`"EN"`, `"DE"` or `"FR"`) sets the language of the whole report. See the [ZUGFeRD report](https://www.invoicexml.com/docs/api/validate/zugferd/report) and [XRechnung report](https://www.invoicexml.com/docs/api/validate/xrechnung/report) reference.
