@@ -315,7 +315,7 @@ export interface components {
         };
         PaymentAccount: {
             bic?: null | string;
-            paymentAccountIdentifier: string;
+            paymentAccountIdentifier: null | string;
             paymentAccountName?: null | string;
         };
         PaymentDetails: {
@@ -420,11 +420,11 @@ export interface components {
              * @description 1-based invoice line the finding refers to, or `null` for document-level findings.
              */
             line: null | number;
-            /** @description Human-readable explanation of the finding and how to fix it, in the language the request asked for with `validationLanguage` (`en`, `de` or `fr`; English by default). The text of a rule that has no curated message stays in the rule set's own wording. */
+            /** @description Human-readable explanation of the finding and how to fix it, in the language the request asked for with `validationLanguage` (`en`, `de` or `fr`; English by default). The text of a rule that has no curated message, a PDF/A-3 rule included, stays in the rule set's own wording. */
             message: string;
             /** @description The validator's verbatim output line for the finding, whatever the `validationLanguage`. `null` when there is none. */
             raw: null | string;
-            /** @description Identifier of the rule that fired (for example `BR-CO-15`, `PDF-EMBED`). `null` for a request model finding that reports no rule. */
+            /** @description Identifier of the rule that fired (for example `BR-CO-15`, `PDF-EMBED`, or `PDFA-6.3.2-1` for clause 6.3.2, test 1 of PDF/A-3). `null` for a request model finding that reports no rule. */
             rule: null | string;
         } & {
             [key: string]: unknown;
@@ -460,7 +460,13 @@ export interface components {
              *     PDF carried an invoice XML attachment. When `false`, no other field is present.
              */
             hasEmbeddedXml?: null | boolean;
-            /** @description Hybrid PDF endpoints only (`facturx`, `zugferd`, and `order-x` for a PDF upload): whether the PDF file itself is a valid PDF/A-3, the file format the hybrid standards build on. `false` makes the verdict invalid and lists each broken PDF/A-3 rule in `errors`. `null` when the file was not checked; the verdict then covers the XML alone. */
+            /**
+             * @description Hybrid PDF endpoints only (`facturx`, `zugferd`, and `order-x` for a PDF
+             *     upload): whether the PDF file itself is a valid PDF/A-3, the file format the hybrid
+             *     standards build on. `false` makes the verdict invalid and lists each broken
+             *     PDF/A-3 rule in `errors`. `null` when the file was not checked; the verdict
+             *     then covers the XML alone.
+             */
             pdfaValid?: null | boolean;
             /**
              * @description Slug of the profile whose rule set ran (for example `xrechnung`, `facturx-basic`). `null` when the document declares no
