@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0
+
+- `validateZugferd` reports the PDF/A-3 check of the PDF file itself: `data.pdfaValid` is `true`, `false`, or `null` when the file was not checked. A file that is not a valid PDF/A-3 makes the invoice invalid, and each broken PDF/A-3 rule is a finding with the layer `pdfa` and a rule id like `PDFA-6.3.2-1`.
+- Types regenerated from the API schema: `PaymentAccount.paymentAccountIdentifier` is `string | null`.
+
 ## 1.6.0
 
 - Add `paymentAccounts` to `paymentDetails` for several payee bank accounts: the first one is the main account, the one the payment QR code points at. Add the `PaymentAccount` type.
